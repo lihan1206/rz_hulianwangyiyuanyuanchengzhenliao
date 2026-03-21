@@ -1,0 +1,14 @@
+FROM python:3.11-slim
+
+WORKDIR /srv/app
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt
+
+COPY app ./app
+COPY uploads ./uploads
+
+EXPOSE 8207
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8207"]

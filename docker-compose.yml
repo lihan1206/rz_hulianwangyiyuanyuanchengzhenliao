@@ -1,0 +1,51 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: clinic-mysql
+    environment:
+      MYSQL_DATABASE: clinic_cloud
+      MYSQL_USER: clinic_user
+      MYSQL_PASSWORD: clinic_pass_2026
+      MYSQL_ROOT_PASSWORD: root123456
+    ports:
+      - '3307:3306'
+    volumes:
+      - clinic_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost', '-proot123456']
+      interval: 8s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    container_name: clinic-backend
+    environment:
+      APP_NAME: 互联网医院远程诊疗系统
+      APP_SECRET: clinic-secret-2026
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: clinic_cloud
+      MYSQL_USER: clinic_user
+      MYSQL_PASSWORD: clinic_pass_2026
+      ALLOWED_ORIGINS: http://localhost:3207,http://127.0.0.1:3207
+      UPLOAD_DIR: uploads
+    ports:
+      - '8207:8207'
+    volumes:
+      - clinic_upload_data:/srv/app/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: clinic-frontend
+    ports:
+      - '3207:80'
+    depends_on:
+      - backend
+
+volumes:
+  clinic_mysql_data:
+  clinic_upload_data:
